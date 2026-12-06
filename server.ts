@@ -89,8 +89,8 @@ function buildAgeVoiceDirection(
   ) {
     if (ageYears <= 7) {
       return isFemale
-        ? `Young ${ageYears}-year-old Cambodian little girl voice, high light pediatric pitch, innocent playful tone`
-        : `${ageYears}-year-old Cambodian young boy voice, male child schoolboy timbre, energetic playful boyish tone`;
+        ? `Authentic ${ageYears}-year-old Cambodian little girl child voice (not an adult woman), high bright pediatric pitch, sweet innocent playful kid tone, light airy childlike cadence`
+        : `Authentic ${ageYears}-year-old Cambodian young boy child voice (not an adult man), bright pediatric schoolboy pitch, energetic playful boyish tone`;
     }
     if (ageYears <= 11) {
       return isFemale
@@ -126,8 +126,8 @@ function buildAgeVoiceDirection(
         : `Very elderly ${ageYears}-year-old Cambodian great-grandfather male voice, gentle age tremor, weathered tone, slower deliberate phrasing`;
     }
     return isFemale
-      ? `Centenarian ${ageYears}-year-old Cambodian great-grandmother woman voice, soft feminine airy quivering timbre, slow gentle pacing with audible breaths`
-      : `Centenarian ${ageYears}-year-old Cambodian great-grandfather male voice, very soft airy quivering aged timbre, slow gentle pacing with frequent audible breaths`;
+      ? `Authentic frail ${ageYears}-year-old Cambodian great-great-grandmother elderly woman voice (not a young woman), very soft airy trembling aged timbre, slow gentle unhurried pacing with warm audible breath catches`
+      : `Authentic frail ${ageYears}-year-old Cambodian great-grandfather elderly man voice (not a young man), very soft airy quivering aged timbre, slow gentle pacing with frequent audible breaths`;
   }
   if (ageGroup === "child") {
     return "High bright Cambodian child voice ages 5-12, innocent playful tone";
@@ -139,9 +139,23 @@ function buildAgeVoiceDirection(
     return "Authentic elderly Cambodian grandparent voice ages 60-100, gentle aged grain and unhurried cadence";
   }
   if (ageGroup === "singer") {
-    return "Melodious, gentle, sweet Cambodian singing voice with smooth flowing musical pitch contour, delicate sustained vibrato, tender poetic lyric phrasing, and soft musical breaths";
+    return isFemale
+      ? "Singing a cappella Cambodian female ballad voice, sweet gentle soprano singing timbre, sustained lyrical musical notes"
+      : "Singing a cappella Cambodian male ballad voice, warm soulful singing timbre, sustained lyrical musical notes";
   }
   return null;
+}
+
+function isSingingRequest(params: {
+  preset?: string;
+  emotion?: string;
+  ageGroup?: string;
+}): boolean {
+  return (
+    params.emotion === "singing_sweet" ||
+    params.preset === "singing" ||
+    params.ageGroup === "singer"
+  );
 }
 
 function buildVoxCpmControlInstruction(params: {
@@ -154,14 +168,36 @@ function buildVoxCpmControlInstruction(params: {
   ageGroup?: string;
   ageYears?: number;
   gender?: string;
+  preset?: string;
+  referenceVoiceName?: string;
 }): string {
   const parts: string[] = [];
+  const singing = isSingingRequest(params);
   const ageDir = buildAgeVoiceDirection(
     params.ageGroup,
     params.ageYears,
     params.gender
   );
   if (ageDir) parts.push(ageDir);
+
+  if (singing) {
+    parts.push(EMOTION_DIRECTIONS.singing_sweet);
+    if (params.referenceVoiceName?.trim()) {
+      parts.push(
+        `Singing vocal timbre inspired by Apsara voice ${params.referenceVoiceName.trim()}`
+      );
+    }
+    if (params.persona?.trim()) parts.push(params.persona.trim());
+    if (params.style?.trim()) parts.push(params.style.trim());
+    if (params.mood?.trim() && !/podcast|conversation/i.test(params.mood)) {
+      parts.push(params.mood.trim());
+    }
+    parts.push(
+      "Slow expressive Cambodian Khmer singing melody, sustained vowels, gentle vibrato, soft musical breaths"
+    );
+    return parts.join(", ").slice(0, 650);
+  }
+
   if (params.emotion && EMOTION_DIRECTIONS[params.emotion]) {
     parts.push(EMOTION_DIRECTIONS[params.emotion]);
   }
@@ -181,13 +217,17 @@ function buildVoxCpmControlInstruction(params: {
   return parts.join(", ").slice(0, 650);
 }
 
-function computeCfgValue(preset?: string, emotion?: string): number {
+function computeCfgValue(
+  preset?: string,
+  emotion?: string,
+  ageGroup?: string
+): number {
   const baseByPreset: Record<string, number> = {
     news_anchor: 2.0,
     storyteller: 1.85,
     short_reel: 1.95,
     teacher: 1.9,
-    singing: 2.0,
+    singing: 2.2,
   };
   const deltaByEmotion: Record<string, number> = {
     natural: 0,
@@ -200,9 +240,10 @@ function computeCfgValue(preset?: string, emotion?: string): number {
     empathetic_comfort: -0.05,
     singing_sweet: 0.15,
   };
+  const ageDelta = ageGroup === "child" || ageGroup === "senior" ? 0.15 : 0;
   const base = baseByPreset[preset ?? ""] ?? 1.9;
   const delta = deltaByEmotion[emotion ?? ""] ?? 0;
-  return Math.min(3.5, Math.max(1.2, Number((base + delta).toFixed(2))));
+  return Math.min(3.5, Math.max(1.2, Number((base + delta + ageDelta).toFixed(2))));
 }
 
 function loadApsaraManifestVoices(assetsDir: string): ManifestVoice[] {
@@ -545,6 +586,17 @@ async function callVoxCpm2Fallback(params: {
   return convertAudioBufferTo48kWav(rawBuf, extHint);
 }
 
+let voxCpmQueueTail: Promise<void> = Promise.resolve();
+
+function enqueueVoxCpmTask<T>(fn: () => Promise<T>): Promise<T> {
+  const run = voxCpmQueueTail.then(fn, fn);
+  voxCpmQueueTail = run.then(
+    () => new Promise<void>((r) => setTimeout(r, 400)),
+    () => new Promise<void>((r) => setTimeout(r, 400))
+  );
+  return run;
+}
+
 async function synthesizeWithApsaraVoxCpm2(params: {
   assetsDir: string;
   samplesDir: string;
@@ -570,6 +622,11 @@ async function synthesizeWithApsaraVoxCpm2(params: {
   if (!cleanText) {
     throw new Error("Text is empty after sanitization.");
   }
+  const singing = isSingingRequest({
+    preset: params.preset,
+    emotion: params.emotion,
+    ageGroup: params.ageGroup,
+  });
   const controlInstruction = buildVoxCpmControlInstruction({
     style: params.style,
     persona: params.persona,
@@ -580,32 +637,41 @@ async function synthesizeWithApsaraVoxCpm2(params: {
     ageGroup: params.ageGroup,
     ageYears: params.ageYears,
     gender: params.gender,
-  });
-  const cfgValue = computeCfgValue(params.preset, params.emotion);
-  const ref = resolveVoiceReferenceOnDisk({
-    assetsDir: params.assetsDir,
-    samplesDir: params.samplesDir,
-    voiceName: params.voiceName,
-    filePath: params.filePath,
-    refText: params.refText,
+    preset: params.preset,
     referenceVoiceName: params.referenceVoiceName,
-    referenceFilePath: params.referenceFilePath,
-    referenceRefText: params.referenceRefText,
   });
+  const cfgValue = computeCfgValue(
+    params.preset,
+    params.emotion,
+    params.ageGroup
+  );
 
-  try {
-    return await callVoxCpm2Primary({
-      text: cleanText,
-      controlInstruction,
-      refAbsPath: ref.absPath,
-      refText: ref.refText,
-      cfgValue,
-    });
-  } catch (firstErr) {
-    const firstMsg =
-      firstErr instanceof Error ? firstErr.message : String(firstErr);
-    if (/busy|queue|timeout|502|503|429/i.test(firstMsg)) {
-      await new Promise((r) => setTimeout(r, 2500));
+  // Spoken Apsara reference audio forces VoxCPM2 into spoken prose cadence instead of singing;
+  // for child (5-12y) and senior (60-100y) voices linked to adult Apsara refs, omit prompt_text
+  // continuation so VoxCPM2 keeps Apsara timbre/accent while shifting vocal age & pitch naturally.
+  const resolvedRef = singing
+    ? { absPath: undefined, refText: undefined }
+    : resolveVoiceReferenceOnDisk({
+        assetsDir: params.assetsDir,
+        samplesDir: params.samplesDir,
+        voiceName: params.voiceName,
+        filePath: params.filePath,
+        refText: params.refText,
+        referenceVoiceName: params.referenceVoiceName,
+        referenceFilePath: params.referenceFilePath,
+        referenceRefText: params.referenceRefText,
+      });
+
+  const isAgeTransformedFromAdultRef =
+    (params.ageGroup === "child" || params.ageGroup === "senior") &&
+    Boolean(resolvedRef.absPath?.startsWith(params.assetsDir));
+  const ref = isAgeTransformedFromAdultRef
+    ? { absPath: resolvedRef.absPath, refText: undefined }
+    : resolvedRef;
+
+  return enqueueVoxCpmTask(async () => {
+    let lastPrimaryErr: unknown = null;
+    for (let attempt = 1; attempt <= 4; attempt++) {
       try {
         return await callVoxCpm2Primary({
           text: cleanText,
@@ -614,24 +680,23 @@ async function synthesizeWithApsaraVoxCpm2(params: {
           refText: ref.refText,
           cfgValue,
         });
-      } catch (retryErr) {
-        try {
-          return await callVoxCpm2Fallback({
-            text: cleanText,
-            controlInstruction,
-            cfgValue,
-          });
-        } catch (fallbackErr) {
-          const pMsg =
-            retryErr instanceof Error ? retryErr.message : String(retryErr);
-          const fMsg =
-            fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr);
-          throw new Error(
-            `VoxCPM2 synthesis failed (Primary: ${pMsg}; Fallback: ${fMsg})`
-          );
+      } catch (err) {
+        lastPrimaryErr = err;
+        const msg = err instanceof Error ? err.message : String(err);
+        const retryable = /busy|queue|timeout|aborted|502|503|429|fetch failed/i.test(
+          msg
+        );
+        if (!retryable || attempt === 4) {
+          break;
         }
+        await new Promise((r) => setTimeout(r, 2000 * attempt));
       }
     }
+
+    const firstMsg =
+      lastPrimaryErr instanceof Error
+        ? lastPrimaryErr.message
+        : String(lastPrimaryErr);
     try {
       return await callVoxCpm2Fallback({
         text: cleanText,
@@ -645,7 +710,7 @@ async function synthesizeWithApsaraVoxCpm2(params: {
         `VoxCPM2 synthesis failed (Primary: ${firstMsg}; Fallback: ${fMsg})`
       );
     }
-  }
+  });
 }
 
 function localConversationalizeSingle(text: string, emotion: string): string {

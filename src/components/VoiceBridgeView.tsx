@@ -172,8 +172,11 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
     setActivePreset(voice.recommendedPreset);
     if (voice.ageGroup === "singer") {
       setActiveEmotion("singing_sweet");
+      setBreathLevel("expressive");
+      setTestText(voice.conversationalSample || voice.refText);
     } else if (activeEmotion === "singing_sweet") {
       setActiveEmotion("natural");
+      setBreathLevel("natural");
     }
     setAudioNotice(null);
   };
@@ -1241,11 +1244,20 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
                   </select>
                   <button
                     type="button"
-                    onClick={() => setTestText(activeVoice.conversationalSample)}
+                    onClick={() => {
+                      setTestText(activeVoice.conversationalSample);
+                      if (activeVoice.ageGroup === "singer") {
+                        setActivePreset("singing");
+                        setActiveEmotion("singing_sweet");
+                        setBreathLevel("expressive");
+                      }
+                    }}
                     className="text-xs font-medium text-blue-700 hover:underline"
                     style={{ fontFamily: "var(--font-khmer)" }}
                   >
-                    Load ឃ្លាសន្ទនា {activeVoice.name}
+                    {activeVoice.ageGroup === "singer"
+                      ? `Load ទំនុកច្រៀង ${activeVoice.name}`
+                      : `Load ឃ្លាសន្ទនា ${activeVoice.name}`}
                   </button>
                   <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
                     <input

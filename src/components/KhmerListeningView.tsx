@@ -178,6 +178,12 @@ const DIALOGUE_MOODS = [
     prompt:
       "Engaging, warm Cambodian podcast co-hosts having an authentic lively conversation with natural breathing",
   },
+  {
+    id: "singing_duet",
+    label: "ច្រៀងចំរៀងឆ្លើយឆ្លង ពិរោះ ស្រទន់",
+    prompt:
+      "Singing a cappella romantic Cambodian duet with sweet gentle lyrical melodies, sustained musical notes, delicate vibrato, and tender breaths",
+  },
 ];
 
 const DIALOGUE_PRESETS: Array<{
@@ -354,7 +360,7 @@ const DIALOGUE_PRESETS: Array<{
   {
     id: "singing_duet",
     label: "ច្រៀងឆ្លើយឆ្លង (Bopha Chan × Sovannarath)",
-    moodId: "podcast_hosts",
+    moodId: "singing_duet",
     speakerA: "Bopha Chan (បុប្ផាចន្ទ)",
     speakerB: "Sovannarath (សុវណ្ណរ័ត្ន)",
     turns: [
@@ -652,8 +658,11 @@ export const KhmerListeningView: React.FC<KhmerListeningViewProps> = ({
       setSelectedPreset(v.recommendedPreset);
       if (v.ageGroup === "singer") {
         setSelectedEmotion("singing_sweet");
+        setBreathLevel("expressive");
+        setText(v.conversationalSample || v.refText);
       } else if (selectedEmotion === "singing_sweet") {
         setSelectedEmotion("natural");
+        setBreathLevel("natural");
       }
     }
   };
@@ -847,12 +856,20 @@ export const KhmerListeningView: React.FC<KhmerListeningViewProps> = ({
                     type="button"
                     onClick={() => {
                       setText(selectedVoice.conversationalSample);
-                      setSelectedEmotion("natural");
+                      if (selectedVoice.ageGroup === "singer") {
+                        setSelectedPreset("singing");
+                        setSelectedEmotion("singing_sweet");
+                        setBreathLevel("expressive");
+                      } else {
+                        setSelectedEmotion("natural");
+                      }
                     }}
                     className="px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-800 rounded-md hover:bg-blue-100 transition-colors whitespace-nowrap shrink-0"
                     style={{ fontFamily: "var(--font-khmer)" }}
                   >
-                    សន្ទនា {selectedVoice.name}
+                    {selectedVoice.ageGroup === "singer"
+                      ? `ទំនុកច្រៀង ${selectedVoice.name}`
+                      : `សន្ទនា ${selectedVoice.name}`}
                   </button>
                 )}
               </div>

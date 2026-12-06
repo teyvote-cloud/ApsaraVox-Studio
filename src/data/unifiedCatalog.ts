@@ -261,10 +261,10 @@ export const VOICE_PRESETS: Record<PresetKey, VoicePreset> = {
     label: "Sweet Melodic Singing",
     khmerLabel: "ច្រៀងចំរៀង ពិរោះ ស្រទន់ ផ្អែមល្ហែម",
     style:
-      "Melodious, gentle, sweet Cambodian singing voice with smooth flowing musical pitch contour, delicate sustained vowel vibrato, tender poetic lyric phrasing, airy warm breaths between verses, and serene heartfelt beauty",
+      "Singing a cappella gentle melodious Cambodian ballad, sweet lyrical pitch contour, sustained vocal vibrato, tender poetic phrasing, airy musical breaths",
     conversationalCue:
-      "Sing gently and melodiously in a sweet, soothing, emotionally expressive lyrical tone—smooth flowing melody, soft sustained notes, and tender breaths between lyric lines.",
-    cfg_value: 2.0,
+      "Sing gently and melodiously a cappella in a sweet, soothing, emotionally expressive lyrical tone—smooth flowing melody, soft sustained notes, and tender breaths between lyric lines.",
+    cfg_value: 2.2,
     inference_timesteps: 18,
     sentence_pause_ms: 240,
   },
@@ -758,13 +758,13 @@ const AGE_GROUP_VOICE_SPECS: AgeVoiceSpec[] = [
       category: "Child 5-7",
       format: "wav",
       filePath: "Bopha.wav",
-      sampleUrl: "/assets/samples/Bopha.wav?v=3",
+      sampleUrl: "/assets/samples/Bopha.wav?v=4",
       refText:
         "ម៉ាក់ៗ! ថ្ងៃនេះកូនសប្បាយចិត្តណាស់ ព្រោះគ្រូបង្រៀនឱ្យរូបផ្កាយមាសមួយនៅលើសៀវភៅកូន!",
       recommendedPreset: "short_reel",
-      khmerRole: "កុមារីអាយុ ៦ ឆ្នាំ (៥–៧ ឆ្នាំ) ក្រមិចក្រមើម",
+      khmerRole: "កុមារីអាយុ ៦ ឆ្នាំ សំឡេងក្មេងស្រីតូច ក្រមិចក្រមើម",
       conversationalPersona:
-        "Sweet, innocent 6-year-old Cambodian little girl voice, high light pediatric pitch, playful joyful giggles, curious childlike wonder, and soft quick child breaths",
+        "Authentic 6-year-old Cambodian little girl child voice, high bright pediatric child pitch, playful joyful giggles, sweet innocent wonder, and soft quick child breaths",
       conversationalSample:
         "ម៉ាក់ៗ! <gasp> <breath> មើលនោះហ្ន៎! មេអំបៅពណ៌ស្អាតណាស់! <laugh> ខ្ញុំសុំទៅលេងនៅសួនច្បារបន្តិចបានអត់ម៉ាក់?",
       prebuiltVoice: "Zephyr",
@@ -1114,7 +1114,7 @@ const AGE_GROUP_VOICE_SPECS: AgeVoiceSpec[] = [
     },
   },
   {
-    linkedApsara: "Soklin",
+    linkedApsara: "Phanin",
     voice: {
       id: "30107",
       name: "Yeay Phuong (លោកយាយទួត ភួង)",
@@ -1123,13 +1123,13 @@ const AGE_GROUP_VOICE_SPECS: AgeVoiceSpec[] = [
       category: "Senior 90-100",
       format: "wav",
       filePath: "Yeay_Phuong.wav",
-      sampleUrl: "/assets/samples/Yeay_Phuong.wav?v=3",
+      sampleUrl: "/assets/samples/Yeay_Phuong.wav?v=4",
       refText:
         "យាយទួតអាយុកៅសិបប្រាំឆ្នាំហើយ ទោះដង្ហើមរាងខ្លីបន្តិចក្តី ក៏នៅចង់ផ្តល់ពរជ័យដល់កូនចៅទាំងអស់គ្នាជានិច្ច។",
-      recommendedPreset: "news_anchor",
-      khmerRole: "លោកយាយទួតអាយុ ៩៥ ឆ្នាំ (៩០–១០០ ឆ្នាំ)",
+      recommendedPreset: "teacher",
+      khmerRole: "លោកយាយទួតអាយុ ៩៥ ឆ្នាំ (៩០–១០០ ឆ្នាំ) ទន់ភ្លន់ ផ្តល់ពរ",
       conversationalPersona:
-        "Very elderly, frail, ancient 95-year-old Cambodian great-great-grandmother voice, very soft airy quivering aged timbre, slow delicate pacing with frequent gentle breath catches, and serene ancestral tenderness",
+        "Authentic frail 95-year-old Cambodian great-great-grandmother voice, very soft airy gently trembling elderly woman timbre, slow unhurried affectionate pacing with soft breath catches and warm ancestral tenderness",
       conversationalSample:
         "ចៅទួតយាយអើយ... <breath> មកជិតយាយបន្តិចមក... <breath> យាយជូនពរឱ្យចៅសុខសប្បាយ <breath> អាយុយឺនយូរណា៎កូន...",
       prebuiltVoice: "Kore",
@@ -1179,7 +1179,7 @@ const SINGING_VOICE_SPECS: AgeVoiceSpec[] = [
       category: "Singing Ballad",
       format: "wav",
       filePath: "Bopha_Chan.wav",
-      sampleUrl: "/assets/samples/Bopha_Chan.wav?v=1",
+      sampleUrl: "/assets/samples/Bopha_Chan.wav?v=2",
       refText:
         "រាត្រីនេះខ្យល់បក់ល្ហើយៗ ក្រោមពន្លឺចន្ទថ្លាត្រចង់ បេះដូងអូនច្រៀងបំពេរថ្លៃ ដោយក្តីស្រឡាញ់ដ៏ផ្អែមល្ហែម។",
       recommendedPreset: "singing",
@@ -1204,7 +1204,7 @@ const SINGING_VOICE_SPECS: AgeVoiceSpec[] = [
       category: "Singing Ballad",
       format: "wav",
       filePath: "Sovannarath.wav",
-      sampleUrl: "/assets/samples/Sovannarath.wav?v=1",
+      sampleUrl: "/assets/samples/Sovannarath.wav?v=2",
       refText:
         "ទោះបីពេលវេលាផ្លាស់ប្តូរយ៉ាងណា សំនៀងចម្រៀងស្នេហ៍របស់បងនៅតែរក្សាភាពកក់ក្តៅ និងស្មោះស្ម័គ្រជារៀងរហូត។",
       recommendedPreset: "singing",
@@ -1229,7 +1229,7 @@ const SINGING_VOICE_SPECS: AgeVoiceSpec[] = [
       category: "Singing Lullaby",
       format: "wav",
       filePath: "Malis_Meas.wav",
-      sampleUrl: "/assets/samples/Malis_Meas.wav?v=1",
+      sampleUrl: "/assets/samples/Malis_Meas.wav?v=2",
       refText:
         "គេងលក់ស្កប់ស្កល់ទៅណា៎កែវភ្នែក សំឡេងភ្លេងទន់ភ្លន់ដូចដំណក់ទឹកភ្លៀងត្រជាក់ចិត្ត កំពុងច្រៀងបំពេរក្នុងរាត្រីស្ងាត់។",
       recommendedPreset: "singing",
@@ -1254,7 +1254,7 @@ const SINGING_VOICE_SPECS: AgeVoiceSpec[] = [
       category: "Singing Acoustic",
       format: "wav",
       filePath: "Kosal.wav",
-      sampleUrl: "/assets/samples/Kosal.wav?v=1",
+      sampleUrl: "/assets/samples/Kosal.wav?v=2",
       refText:
         "ក្រោមម្លប់ដើមឈើពេលល្ងាច ខ្ញុំដេញហ្គីតាថ្នមៗ ច្រៀងបទចម្រៀងសាមញ្ញៗ ដើម្បីបំភ្លេចទុក្ខកង្វល់ទាំងឡាយ។",
       recommendedPreset: "singing",
@@ -1279,7 +1279,7 @@ const SINGING_VOICE_SPECS: AgeVoiceSpec[] = [
       category: "Singing Folk",
       format: "wav",
       filePath: "Tevy.wav",
-      sampleUrl: "/assets/samples/Tevy.wav?v=1",
+      sampleUrl: "/assets/samples/Tevy.wav?v=2",
       refText:
         "វាលស្រែពណ៌ខៀវស្រងាត់ និងផ្ការំដួលក្រអូបឈ្ងុយឈ្ងប់ ដាស់អារម្មណ៍ឱ្យច្រៀងសរសើរសម្រស់ទឹកដីខ្មែរដ៏ស្រស់បំព្រង។",
       recommendedPreset: "singing",
@@ -1304,7 +1304,7 @@ const SINGING_VOICE_SPECS: AgeVoiceSpec[] = [
       category: "Singing Duet",
       format: "wav",
       filePath: "Vannak.wav",
-      sampleUrl: "/assets/samples/Vannak.wav?v=1",
+      sampleUrl: "/assets/samples/Vannak.wav?v=2",
       refText:
         "រាល់ដំណើរនៃក្តីសង្ឃឹម តែងមានពន្លឺភ្លឺស្វាងនៅខាងមុខ តោះច្រៀងរួមគ្នាជាមួយទំនុកចិត្ត និងស្នាមញញឹម។",
       recommendedPreset: "singing",
@@ -1329,7 +1329,7 @@ const SINGING_VOICE_SPECS: AgeVoiceSpec[] = [
       category: "Singing Pop",
       format: "wav",
       filePath: "Champa.wav",
-      sampleUrl: "/assets/samples/Champa.wav?v=1",
+      sampleUrl: "/assets/samples/Champa.wav?v=2",
       refText:
         "ស្នាមញញឹមរបស់បងដូចពន្លឺថ្ងៃរះ ធ្វើឱ្យបេះដូងអូនច្រៀងលេងយ៉ាងសប្បាយរីករាយ និងផ្អែមល្ហែមគ្រប់វិនាទី។",
       recommendedPreset: "singing",
@@ -1354,7 +1354,7 @@ const SINGING_VOICE_SPECS: AgeVoiceSpec[] = [
       category: "Singing Classic",
       format: "wav",
       filePath: "Serey.wav",
-      sampleUrl: "/assets/samples/Serey.wav?v=1",
+      sampleUrl: "/assets/samples/Serey.wav?v=2",
       refText:
         "សំនៀងចម្រៀងមាសពីអតីតកាល នៅតែដក់ជាប់ក្នុងដួងចិត្តខ្មែរជានិច្ច ដោយភាពស្រទន់ ថ្លៃថ្នូរ និងមនោសញ្ចេតនាជ្រាលជ្រៅ។",
       recommendedPreset: "singing",
