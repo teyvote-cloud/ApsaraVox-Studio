@@ -71,7 +71,7 @@ export const MergedKitView: React.FC<MergedKitViewProps> = ({
       "unified_voices.json": {
         path: "resources/unified_voices.json",
         summary:
-          `Combined ${voices.length} voices (Apsara 23 + Youth 5–18y + Senior 60–100y) + 4 VoxCPM2 presets`,
+          `Combined ${voices.length} voices (Apsara 23 + Youth 5–18y + Senior 60–100y + Singing 8) + 5 VoxCPM2 presets`,
         content: generateUnifiedManifestJson(voices, VOICE_PRESETS),
       },
       "voices.csv": {

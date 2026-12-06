@@ -33,7 +33,7 @@ const NAV_ITEMS: {
   {
     id: "voices",
     label: "Voice Bridge",
-    sublabel: "Apsara 23 · 5–18y · 60–100y",
+    sublabel: "Apsara 23 · 5–100y · Singing",
     icon: Mic2,
   },
   {
@@ -194,6 +194,7 @@ export default function App() {
           text,
           voice: voice.name,
           preset,
+          ...(voice.ageGroup === "singer" ? { emotion: "singing_sweet" as const } : {}),
           clone_mode: "continuation",
           pause_ms: 350,
           ken_burns: true,
@@ -289,7 +290,7 @@ export default function App() {
         <div className="hidden lg:block mt-auto p-5 border-t border-slate-200 space-y-2 text-xs text-slate-500">
           <div className="font-medium text-slate-700">ApsaraVox + VoxCPM2</div>
           <div className="tabular-nums">
-            {voices.length} Voices (5y–100y)
+            {voices.length} Voices (5y–100y · Singing)
           </div>
           <div className="tabular-nums">
             {project.scenes.length} Scenes · 48 kHz WAV

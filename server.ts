@@ -53,6 +53,8 @@ const EMOTION_DIRECTIONS: Record<string, string> = {
     "Speak in a close-mic, airy, breathy whisper with delicate consonants, gentle audible breathiness, and hushed intimacy",
   empathetic_comfort:
     "Speak with deep tenderness, gentle compassion, and soothing reassurance with soft warm breaths",
+  singing_sweet:
+    "Sing softly and melodiously in a sweet, gentle, lyrical singing voice with smooth flowing pitch melody, delicate sustained vowel vibrato, tender poetic phrasing, and soft musical breaths",
 };
 
 const BREATH_DIRECTIONS: Record<string, string> = {
@@ -136,6 +138,9 @@ function buildAgeVoiceDirection(
   if (ageGroup === "senior") {
     return "Authentic elderly Cambodian grandparent voice ages 60-100, gentle aged grain and unhurried cadence";
   }
+  if (ageGroup === "singer") {
+    return "Melodious, gentle, sweet Cambodian singing voice with smooth flowing musical pitch contour, delicate sustained vibrato, tender poetic lyric phrasing, and soft musical breaths";
+  }
   return null;
 }
 
@@ -182,6 +187,7 @@ function computeCfgValue(preset?: string, emotion?: string): number {
     storyteller: 1.85,
     short_reel: 1.95,
     teacher: 1.9,
+    singing: 2.0,
   };
   const deltaByEmotion: Record<string, number> = {
     natural: 0,
@@ -192,6 +198,7 @@ function computeCfgValue(preset?: string, emotion?: string): number {
     surprised_gasp: 0.15,
     whisper_secret: -0.2,
     empathetic_comfort: -0.05,
+    singing_sweet: 0.15,
   };
   const base = baseByPreset[preset ?? ""] ?? 1.9;
   const delta = deltaByEmotion[emotion ?? ""] ?? 0;
@@ -652,6 +659,7 @@ function localConversationalizeSingle(text: string, emotion: string): string {
     surprised_gasp: "អ្ហា៎! <gasp> <breath> ",
     whisper_secret: "ស៊ូ... <breath> ",
     empathetic_comfort: "កុំបារម្ភអីណា៎... <breath> ",
+    singing_sweet: "ឱ... <breath> ",
     natural: "ចាស <breath> ",
   };
   const suffixMap: Record<string, string> = {
@@ -662,6 +670,7 @@ function localConversationalizeSingle(text: string, emotion: string): string {
     surprised_gasp: "?!",
     whisper_secret: " ណា៎...",
     empathetic_comfort: " ណា៎។",
+    singing_sweet: "...",
     natural: " ណា៎។",
   };
   let out = trimmed;
@@ -914,8 +923,8 @@ async function createApp() {
         gender: typeof gender === "string" ? gender : undefined,
         preset: typeof preset === "string" ? preset : undefined,
         persona: typeof persona === "string" ? persona : undefined,
-        emotion: "natural",
-        breathLevel: "natural",
+        emotion: ageGroup === "singer" ? "singing_sweet" : "natural",
+        breathLevel: ageGroup === "singer" ? "expressive" : "natural",
         ageGroup: typeof ageGroup === "string" ? ageGroup : undefined,
         ageYears: typeof ageYears === "number" ? ageYears : undefined,
         conversationalMode: true,

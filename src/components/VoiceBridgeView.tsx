@@ -56,7 +56,7 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
   const [search, setSearch] = useState("");
   const [langFilter, setLangFilter] = useState<"all" | "Khmer" | "English">("all");
   const [genderFilter, setGenderFilter] = useState<"all" | "female" | "male">("all");
-  const [ageFilter, setAgeFilter] = useState<"all" | "child" | "teen" | "adult" | "senior">("all");
+  const [ageFilter, setAgeFilter] = useState<"all" | "child" | "teen" | "adult" | "senior" | "singer">("all");
   const [activePreset, setActivePreset] = useState<PresetKey>("storyteller");
   const [cloneMode, setCloneMode] = useState<
     "continuation" | "zeroshot" | "style_only" | "gguf"
@@ -134,6 +134,11 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
     [voices]
   );
 
+  const singerVoicesCount = useMemo(
+    () => voices.filter((v) => v.ageGroup === "singer").length,
+    [voices]
+  );
+
   const missingSampleVoices = useMemo(
     () => voices.filter((v) => !(localSamples[v.name] || v.sampleUrl)),
     [voices, localSamples]
@@ -165,6 +170,11 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
   const handleVoicePick = (voice: ApsaraVoice) => {
     onSelectVoice(voice.id);
     setActivePreset(voice.recommendedPreset);
+    if (voice.ageGroup === "singer") {
+      setActiveEmotion("singing_sweet");
+    } else if (activeEmotion === "singing_sweet") {
+      setActiveEmotion("natural");
+    }
     setAudioNotice(null);
   };
 
@@ -613,7 +623,7 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
                 Voice Profiles ({filteredVoices.length}/{voices.length})
               </h2>
               <div className="text-xs text-slate-500 tabular-nums mt-0.5">
-                {voices.length - youthVoicesCount - seniorVoicesCount} Adult · {youthVoicesCount} Youth (5–18y) · {seniorVoicesCount} Senior (60–100y) · {readySamplesCount}/{voices.length} ready · {clonedApsaraCount}/23 cloned
+                {voices.length - youthVoicesCount - seniorVoicesCount - singerVoicesCount} Adult · {youthVoicesCount} Youth (5–18y) · {seniorVoicesCount} Senior (60–100y) · {singerVoicesCount} Singing · {readySamplesCount}/{voices.length} ready · {clonedApsaraCount}/23 cloned
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -704,6 +714,7 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
                 { id: "teen", label: "យុវវ័យ ១៣–១៨" },
                 { id: "adult", label: "ពេញវ័យ" },
                 { id: "senior", label: "ចាស់ ៦០–១០០" },
+                { id: "singer", label: "ច្រៀង ពិរោះៗ" },
               ] as const
             ).map((ag) => (
               <button
@@ -830,19 +841,28 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
                         <span className="text-xs text-slate-400 font-mono tabular-nums">
                           #{voice.id}
                         </span>
-                        {voice.ageYears && (
+                        {voice.ageGroup === "singer" ? (
                           <span
-                            className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
-                              voice.ageGroup === "child"
-                                ? "bg-amber-100 text-amber-800"
-                                : voice.ageGroup === "senior"
-                                ? "bg-violet-100 text-violet-800"
-                                : "bg-sky-100 text-sky-800"
-                            }`}
+                            className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-rose-100 text-rose-800"
                             style={{ fontFamily: "var(--font-khmer)" }}
                           >
-                            {voice.ageYears} ឆ្នាំ
+                            ច្រៀងពិរោះ
                           </span>
+                        ) : (
+                          voice.ageYears && (
+                            <span
+                              className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
+                                voice.ageGroup === "child"
+                                  ? "bg-amber-100 text-amber-800"
+                                  : voice.ageGroup === "senior"
+                                  ? "bg-violet-100 text-violet-800"
+                                  : "bg-sky-100 text-sky-800"
+                              }`}
+                              style={{ fontFamily: "var(--font-khmer)" }}
+                            >
+                              {voice.ageYears} ឆ្នាំ
+                            </span>
+                          )
                         )}
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5 truncate" style={{ fontFamily: "var(--font-khmer)" }}>
@@ -955,10 +975,11 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
             </div>
           </div>
 
-          {/* Automatic ApsaraVox 23 Style-Link Panel for Youth & Senior Voices */}
+          {/* Automatic ApsaraVox 23 Style-Link Panel for Youth, Senior & Singing Voices */}
           {(activeVoice.ageGroup === "child" ||
             activeVoice.ageGroup === "teen" ||
-            activeVoice.ageGroup === "senior") && (
+            activeVoice.ageGroup === "senior" ||
+            activeVoice.ageGroup === "singer") && (
             <div className="px-6 py-4 bg-blue-50/60 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <div
@@ -983,7 +1004,9 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
                     const matched = apsara23Voices.find(
                       (a) => a.name === nextApsaraName
                     );
-                    if (matched) {
+                    if (activeVoice.ageGroup === "singer") {
+                      setActivePreset("singing");
+                    } else if (matched) {
                       setActivePreset(matched.recommendedPreset);
                     }
                     setAudioNotice(
@@ -1062,7 +1085,7 @@ export const VoiceBridgeView: React.FC<VoiceBridgeViewProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">
-                  VoxCPM2 Conversational Preset (4 Presets)
+                  VoxCPM2 Conversational Preset (5 Presets)
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {(Object.keys(VOICE_PRESETS) as PresetKey[]).map((key) => {

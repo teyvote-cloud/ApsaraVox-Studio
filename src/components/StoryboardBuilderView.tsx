@@ -549,6 +549,15 @@ export const StoryboardBuilderView: React.FC<StoryboardBuilderViewProps> = ({
                               className="w-full px-2 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md"
                               style={{ fontFamily: "var(--font-khmer)" }}
                             >
+                              <optgroup label="ច្រៀងចំរៀង ពិរោះៗ ស្រទន់">
+                                {voices
+                                  .filter((v) => v.ageGroup === "singer")
+                                  .map((v) => (
+                                    <option key={v.id} value={v.name}>
+                                      {v.name} (ស្ទីល {v.referenceVoiceName || "Apsara"})
+                                    </option>
+                                  ))}
+                              </optgroup>
                               <optgroup label="មនុស្សចាស់ (៦០–១០០ ឆ្នាំ)">
                                 {voices
                                   .filter((v) => v.ageGroup === "senior")
@@ -573,7 +582,8 @@ export const StoryboardBuilderView: React.FC<StoryboardBuilderViewProps> = ({
                                     (v) =>
                                       v.ageGroup !== "child" &&
                                       v.ageGroup !== "teen" &&
-                                      v.ageGroup !== "senior"
+                                      v.ageGroup !== "senior" &&
+                                      v.ageGroup !== "singer"
                                   )
                                   .map((v) => (
                                     <option key={v.id} value={v.name}>

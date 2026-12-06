@@ -8,7 +8,8 @@ export type EmotionKey =
   | "angry_intense"
   | "surprised_gasp"
   | "whisper_secret"
-  | "empathetic_comfort";
+  | "empathetic_comfort"
+  | "singing_sweet";
 
 export type BreathLevel = "subtle" | "natural" | "expressive";
 
@@ -103,6 +104,17 @@ export const EMOTION_MODES: Record<EmotionKey, EmotionMode> = {
     cfgDelta: 0.05,
     defaultCueHint: "<breath>",
   },
+  singing_sweet: {
+    key: "singing_sweet",
+    label: "Sweet Melodic Singing",
+    khmerLabel: "ច្រៀងស្រទន់ ផ្អែមល្ហែម",
+    vocalDirection:
+      "Sing softly and melodiously in a sweet, gentle, lyrical singing voice—flowing musical pitch contour, delicate sustained vowel vibrato, tender romantic warmth, and soft poetic breaths (<breath>) between lyrics",
+    voxcpmTag:
+      "melodious sweet gentle singing voice, soft lyrical vibrato, smooth poetic melody, soothing warm musical phrasing",
+    cfgDelta: 0.15,
+    defaultCueHint: "<breath>",
+  },
 };
 
 export const BREATH_DIRECTIONS: Record<BreathLevel, string> = {
@@ -114,7 +126,7 @@ export const BREATH_DIRECTIONS: Record<BreathLevel, string> = {
     "Make human breath sounds vivid and emotionally expressive—audible inhales, sighs, breath catches, vocal airiness, and realistic throat/breath texture like intimate live conversation.",
 };
 
-export type VoiceAgeGroup = "adult" | "child" | "teen" | "senior";
+export type VoiceAgeGroup = "adult" | "child" | "teen" | "senior" | "singer";
 
 export interface ApsaraVoice {
   id: string;
@@ -134,13 +146,18 @@ export interface ApsaraVoice {
   ageGroup?: VoiceAgeGroup;
   ageYears?: number;
   ageLabel?: string;
-  origin?: "apsara" | "youth_design" | "senior_design";
+  origin?: "apsara" | "youth_design" | "senior_design" | "singer_design";
   referenceVoiceName?: string;
   referenceFilePath?: string;
   referenceRefText?: string;
 }
 
-export type PresetKey = "news_anchor" | "storyteller" | "short_reel" | "teacher";
+export type PresetKey =
+  | "news_anchor"
+  | "storyteller"
+  | "short_reel"
+  | "teacher"
+  | "singing";
 
 export interface VoicePreset {
   key: PresetKey;
@@ -238,6 +255,18 @@ export const VOICE_PRESETS: Record<PresetKey, VoicePreset> = {
     cfg_value: 1.85,
     inference_timesteps: 15,
     sentence_pause_ms: 145,
+  },
+  singing: {
+    key: "singing",
+    label: "Sweet Melodic Singing",
+    khmerLabel: "ច្រៀងចំរៀង ពិរោះ ស្រទន់ ផ្អែមល្ហែម",
+    style:
+      "Melodious, gentle, sweet Cambodian singing voice with smooth flowing musical pitch contour, delicate sustained vowel vibrato, tender poetic lyric phrasing, airy warm breaths between verses, and serene heartfelt beauty",
+    conversationalCue:
+      "Sing gently and melodiously in a sweet, soothing, emotionally expressive lyrical tone—smooth flowing melody, soft sustained notes, and tender breaths between lyric lines.",
+    cfg_value: 2.0,
+    inference_timesteps: 18,
+    sentence_pause_ms: 240,
   },
 };
 
@@ -695,9 +724,11 @@ export function applyApsaraStyleLink(
     .replace(/\s*—\s*modeled directly on .*?$/i, "")
     .trim();
 
+  const isSinger = voice.origin === "singer_design" || voice.ageGroup === "singer";
+
   return {
     ...voice,
-    recommendedPreset: apsara.recommendedPreset,
+    recommendedPreset: isSinger ? "singing" : apsara.recommendedPreset,
     prebuiltVoice: apsara.prebuiltVoice,
     khmerRole: `${baseRole} (ស្ទីល ${apsara.name})`,
     ageLabel: baseAgeLabel
@@ -1136,9 +1167,217 @@ const AGE_GROUP_VOICE_SPECS: AgeVoiceSpec[] = [
   },
 ];
 
+// Melodious, Gentle & Sweet Singing Voices (Linked to Apsara 23 Voices)
+const SINGING_VOICE_SPECS: AgeVoiceSpec[] = [
+  {
+    linkedApsara: "Sota",
+    voice: {
+      id: "40101",
+      name: "Bopha Chan (បុប្ផាចន្ទ)",
+      language: "Khmer",
+      gender: "female",
+      category: "Singing Ballad",
+      format: "wav",
+      filePath: "Bopha_Chan.wav",
+      sampleUrl: "/assets/samples/Bopha_Chan.wav?v=1",
+      refText:
+        "រាត្រីនេះខ្យល់បក់ល្ហើយៗ ក្រោមពន្លឺចន្ទថ្លាត្រចង់ បេះដូងអូនច្រៀងបំពេរថ្លៃ ដោយក្តីស្រឡាញ់ដ៏ផ្អែមល្ហែម។",
+      recommendedPreset: "singing",
+      khmerRole: "តារាចម្រៀងនារី ស្រទន់ ផ្អែមល្ហែម មនោសញ្ចេតនា",
+      conversationalPersona:
+        "Melodious, gentle, deeply sweet Cambodian female ballad singer—silky lyrical vibrato, tender romantic phrasing, soft poetic breaths between verses, and angelic warm tone",
+      conversationalSample:
+        "រាត្រីនេះខ្យល់បក់ល្ហើយៗ... <breath> ក្រោមពន្លឺចន្ទថ្លាត្រចង់... <breath> អូនសូមច្រៀងបទភ្លេងផ្អែមល្ហែមជូនបងស្តាប់ណា៎...",
+      prebuiltVoice: "Zephyr",
+      ageGroup: "singer",
+      ageLabel: "ចម្រៀងនារី ស្រទន់ផ្អែម",
+      origin: "singer_design",
+    },
+  },
+  {
+    linkedApsara: "Sophon",
+    voice: {
+      id: "40102",
+      name: "Sovannarath (សុវណ្ណរ័ត្ន)",
+      language: "Khmer",
+      gender: "male",
+      category: "Singing Ballad",
+      format: "wav",
+      filePath: "Sovannarath.wav",
+      sampleUrl: "/assets/samples/Sovannarath.wav?v=1",
+      refText:
+        "ទោះបីពេលវេលាផ្លាស់ប្តូរយ៉ាងណា សំនៀងចម្រៀងស្នេហ៍របស់បងនៅតែរក្សាភាពកក់ក្តៅ និងស្មោះស្ម័គ្រជារៀងរហូត។",
+      recommendedPreset: "singing",
+      khmerRole: "តារាចម្រៀងប្រុស ពិរោះ កក់ក្តៅ មនោសញ្ចេតនា",
+      conversationalPersona:
+        "Warm, soulful Cambodian male romantic ballad singer—rich lyrical melody, gentle sustained vowel vibrato, heartfelt tenderness, and smooth musical breaths",
+      conversationalSample:
+        "ស្តាប់បទភ្លេងរាត្រីនេះណា៎អូន... <breath> សំនៀងបងច្រៀងដោយក្តីកក់ក្តៅ... <breath> ផ្ញើជូនអូនដោយចិត្តស្មោះត្រង់...",
+      prebuiltVoice: "Charon",
+      ageGroup: "singer",
+      ageLabel: "ចម្រៀងប្រុស កក់ក្តៅ",
+      origin: "singer_design",
+    },
+  },
+  {
+    linkedApsara: "Maly",
+    voice: {
+      id: "40103",
+      name: "Malis Meas (ម៉ាលីសមាស)",
+      language: "Khmer",
+      gender: "female",
+      category: "Singing Lullaby",
+      format: "wav",
+      filePath: "Malis_Meas.wav",
+      sampleUrl: "/assets/samples/Malis_Meas.wav?v=1",
+      refText:
+        "គេងលក់ស្កប់ស្កល់ទៅណា៎កែវភ្នែក សំឡេងភ្លេងទន់ភ្លន់ដូចដំណក់ទឹកភ្លៀងត្រជាក់ចិត្ត កំពុងច្រៀងបំពេរក្នុងរាត្រីស្ងាត់។",
+      recommendedPreset: "singing",
+      khmerRole: "តារាចម្រៀងនារី បំពេរ ទន់ភ្លន់ ត្រជាក់ចិត្ត",
+      conversationalPersona:
+        "Soft, airy, crystalline Cambodian female acoustic & lullaby singer—sweet honeyed head-voice phrasing, soothing serene vibrato, and delicate gentle breaths",
+      conversationalSample:
+        "ឱរាត្រីស្ងាត់... <breath> សូមខ្យល់ត្រជាក់ជួយនាំសំនៀងបំពេរដ៏ផ្អែមល្ហែម... <breath> ឱ្យគេងលក់ស្កប់ស្កល់ក្នុងសុបិនល្អ...",
+      prebuiltVoice: "Zephyr",
+      ageGroup: "singer",
+      ageLabel: "ចម្រៀងបំពេរ ទន់ភ្លន់",
+      origin: "singer_design",
+    },
+  },
+  {
+    linkedApsara: "Seth",
+    voice: {
+      id: "40104",
+      name: "Kosal (កុសល)",
+      language: "Khmer",
+      gender: "male",
+      category: "Singing Acoustic",
+      format: "wav",
+      filePath: "Kosal.wav",
+      sampleUrl: "/assets/samples/Kosal.wav?v=1",
+      refText:
+        "ក្រោមម្លប់ដើមឈើពេលល្ងាច ខ្ញុំដេញហ្គីតាថ្នមៗ ច្រៀងបទចម្រៀងសាមញ្ញៗ ដើម្បីបំភ្លេចទុក្ខកង្វល់ទាំងឡាយ។",
+      recommendedPreset: "singing",
+      khmerRole: "តារាចម្រៀងប្រុស ហ្គីតា Acoustic ស្រទន់",
+      conversationalPersona:
+        "Smooth, serene Cambodian male acoustic crooner—velvet soft baritone melody, unhurried calming cadence, tender airy sustain, and gentle breaths",
+      conversationalSample:
+        "ពេលល្ងាចមេឃពណ៌មាស... <breath> សូមដេញភ្លេងស្រទន់ៗមួយបទ... <breath> ជូនមិត្តភក្តិឱ្យស្ងប់អារម្មណ៍សប្បាយចិត្ត...",
+      prebuiltVoice: "Charon",
+      ageGroup: "singer",
+      ageLabel: "ចម្រៀងប្រុស Acoustic",
+      origin: "singer_design",
+    },
+  },
+  {
+    linkedApsara: "Phanin",
+    voice: {
+      id: "40105",
+      name: "Tevy (ទេវី)",
+      language: "Khmer",
+      gender: "female",
+      category: "Singing Folk",
+      format: "wav",
+      filePath: "Tevy.wav",
+      sampleUrl: "/assets/samples/Tevy.wav?v=1",
+      refText:
+        "វាលស្រែពណ៌ខៀវស្រងាត់ និងផ្ការំដួលក្រអូបឈ្ងុយឈ្ងប់ ដាស់អារម្មណ៍ឱ្យច្រៀងសរសើរសម្រស់ទឹកដីខ្មែរដ៏ស្រស់បំព្រង។",
+      recommendedPreset: "singing",
+      khmerRole: "តារាចម្រៀងនារី សំនៀងបរិសុទ្ធ ផ្អែមត្រជាក់",
+      conversationalPersona:
+        "Pure, clear, graceful Cambodian female folk & classic melody singer—clean lyrical pitch bends, delicate traditional sweetness, and soft natural breaths",
+      conversationalSample:
+        "ក្រអូបផ្ការំដួល... <breath> លាយនឹងជំនោរខ្យល់ពេលព្រឹកព្រលឹម... <breath> ចិត្តអូនរីករាយច្រៀងយ៉ាងស្រទន់ផ្អែមល្ហែម...",
+      prebuiltVoice: "Kore",
+      ageGroup: "singer",
+      ageLabel: "ចម្រៀងនារី បរិសុទ្ធ",
+      origin: "singer_design",
+    },
+  },
+  {
+    linkedApsara: "Borey",
+    voice: {
+      id: "40106",
+      name: "Vannak (វណ្ណៈ)",
+      language: "Khmer",
+      gender: "male",
+      category: "Singing Duet",
+      format: "wav",
+      filePath: "Vannak.wav",
+      sampleUrl: "/assets/samples/Vannak.wav?v=1",
+      refText:
+        "រាល់ដំណើរនៃក្តីសង្ឃឹម តែងមានពន្លឺភ្លឺស្វាងនៅខាងមុខ តោះច្រៀងរួមគ្នាជាមួយទំនុកចិត្ត និងស្នាមញញឹម។",
+      recommendedPreset: "singing",
+      khmerRole: "តារាចម្រៀងប្រុស ច្បាស់លាស់ ពិរោះ ឆ្លើយឆ្លង",
+      conversationalPersona:
+        "Crisp, bright, expressive Cambodian male duet & pop ballad singer—clear resonant melodic tone, heartfelt uplifting phrasing, and poised musical breaths",
+      conversationalSample:
+        "ច្រៀងរួមគ្នាណា៎... <breath> ក្រោមមេឃស្រឡះដ៏ភ្លឺថ្លា... <breath> សំឡេងចម្រៀងនាំក្តីសង្ឃឹមដ៏កក់ក្តៅជូនអ្នកទាំងអស់គ្នា...",
+      prebuiltVoice: "Fenrir",
+      ageGroup: "singer",
+      ageLabel: "ចម្រៀងប្រុស ពិរោះច្បាស់",
+      origin: "singer_design",
+    },
+  },
+  {
+    linkedApsara: "Bosba",
+    voice: {
+      id: "40107",
+      name: "Champa (ចំប៉ា)",
+      language: "Khmer",
+      gender: "female",
+      category: "Singing Pop",
+      format: "wav",
+      filePath: "Champa.wav",
+      sampleUrl: "/assets/samples/Champa.wav?v=1",
+      refText:
+        "ស្នាមញញឹមរបស់បងដូចពន្លឺថ្ងៃរះ ធ្វើឱ្យបេះដូងអូនច្រៀងលេងយ៉ាងសប្បាយរីករាយ និងផ្អែមល្ហែមគ្រប់វិនាទី។",
+      recommendedPreset: "singing",
+      khmerRole: "តារាចម្រៀងនារី សំឡេងស្រស់ថ្លា ផ្អែមស្និទ្ធស្នាល",
+      conversationalPersona:
+        "Sweet, sparkling, bright Cambodian female soft-pop love song singer—youthful melodic charm, gentle smiling phrasing, light vibrato, and airy warm breaths",
+      conversationalSample:
+        "អូនញញឹមពេលបានឮសំឡេងបង... <breath> បេះដូងលោតញាប់ដូចចង្វាក់ភ្លេងផ្អែមល្ហែម... <breath> ច្រៀងប្រាប់ថាអូននឹកបងណា៎...",
+      prebuiltVoice: "Zephyr",
+      ageGroup: "singer",
+      ageLabel: "ចម្រៀងនារី ស្រស់ថ្លាផ្អែម",
+      origin: "singer_design",
+    },
+  },
+  {
+    linkedApsara: "Oudom",
+    voice: {
+      id: "40108",
+      name: "Serey (សេរី)",
+      language: "Khmer",
+      gender: "male",
+      category: "Singing Classic",
+      format: "wav",
+      filePath: "Serey.wav",
+      sampleUrl: "/assets/samples/Serey.wav?v=1",
+      refText:
+        "សំនៀងចម្រៀងមាសពីអតីតកាល នៅតែដក់ជាប់ក្នុងដួងចិត្តខ្មែរជានិច្ច ដោយភាពស្រទន់ ថ្លៃថ្នូរ និងមនោសញ្ចេតនាជ្រាលជ្រៅ។",
+      recommendedPreset: "singing",
+      khmerRole: "តារាចម្រៀងប្រុស សំនៀងធ្ងន់ស្រទន់ មានទឹកដម",
+      conversationalPersona:
+        "Deep, velvety, noble Cambodian male classic golden-era singer—warm resonant baritone melody, graceful slow vibrato, nostalgic elegance, and poised musical breaths",
+      conversationalSample:
+        "ឱសំនៀងមាសពីអតីតកាល... <breath> ស្រទន់ហាក់ដូចទឹករលកស្ងប់ស្ងាត់... <breath> ដក់ជាប់ក្នុងចិត្តមិនអាចបំភ្លេចបានឡើយ...",
+      prebuiltVoice: "Fenrir",
+      ageGroup: "singer",
+      ageLabel: "ចម្រៀងប្រុស ទឹកដមជ្រាលជ្រៅ",
+      origin: "singer_design",
+    },
+  },
+];
+
 export const APSARA_VOICES: ApsaraVoice[] = [
   ...APSARA_BASE_VOICES,
   ...AGE_GROUP_VOICE_SPECS.map(({ voice, linkedApsara }) => {
+    const base = APSARA_BASE_VOICES.find((a) => a.name === linkedApsara);
+    return base ? applyApsaraStyleLink(voice, base) : voice;
+  }),
+  ...SINGING_VOICE_SPECS.map(({ voice, linkedApsara }) => {
     const base = APSARA_BASE_VOICES.find((a) => a.name === linkedApsara);
     return base ? applyApsaraStyleLink(voice, base) : voice;
   }),

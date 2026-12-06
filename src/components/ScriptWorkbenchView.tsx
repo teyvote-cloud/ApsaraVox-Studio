@@ -253,6 +253,15 @@ export const ScriptWorkbenchView: React.FC<ScriptWorkbenchViewProps> = ({
               className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg"
               style={{ fontFamily: "var(--font-khmer)" }}
             >
+              <optgroup label="ច្រៀងចំរៀង ពិរោះៗ ស្រទន់ ផ្អែមល្ហែម (ស្ទីល Apsara)">
+                {voices
+                  .filter((v) => v.ageGroup === "singer")
+                  .map((v) => (
+                    <option key={v.id} value={v.name}>
+                      {v.name} ({v.gender === "female" ? "ស្រី" : "ប្រុស"} · ស្ទីល {v.referenceVoiceName || "Apsara"})
+                    </option>
+                  ))}
+              </optgroup>
               <optgroup label="មនុស្សចាស់ (អាយុ ៦០–១០០ ឆ្នាំ)">
                 {voices
                   .filter((v) => v.ageGroup === "senior")
@@ -277,7 +286,8 @@ export const ScriptWorkbenchView: React.FC<ScriptWorkbenchViewProps> = ({
                     (v) =>
                       v.ageGroup !== "child" &&
                       v.ageGroup !== "teen" &&
-                      v.ageGroup !== "senior"
+                      v.ageGroup !== "senior" &&
+                      v.ageGroup !== "singer"
                   )
                   .map((v) => (
                     <option key={v.id} value={v.name}>

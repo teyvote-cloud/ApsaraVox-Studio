@@ -381,8 +381,8 @@ def main() -> None:
     parser.add_argument("--text-override", default=None, help="Optional Khmer text to clone across all 23 Apsara voices with --clone-all-apsara")
     parser.add_argument("--voice", default="Sophon", help="Apsara voice profile name (e.g. Sophon, Sota, Maly)")
     parser.add_argument("--clone-mode", default="continuation", choices=["continuation", "zeroshot", "style_only"])
-    parser.add_argument("--preset", default=None, help="VoxCPM2 preset (news_anchor, storyteller, short_reel, teacher)")
-    parser.add_argument("--emotion", default="natural", help="Emotion mode (natural, happy_laugh, sad_tearful, crying_sobbing, angry_intense, surprised_gasp, whisper_secret, empathetic_comfort)")
+    parser.add_argument("--preset", default=None, help="VoxCPM2 preset (news_anchor, storyteller, short_reel, teacher, singing)")
+    parser.add_argument("--emotion", default="natural", help="Emotion mode (natural, happy_laugh, sad_tearful, crying_sobbing, angry_intense, surprised_gasp, whisper_secret, empathetic_comfort, singing_sweet)")
     parser.add_argument("--breath-level", default="natural", choices=["subtle", "natural", "expressive"], help="Audible breathing intensity")
     parser.add_argument("--style", default=None, help="Explicit VoxCPM2 style description")
     parser.add_argument("--conversational", action="store_true", default=True, help="Enable natural conversational persona & emotional nuance")
@@ -838,15 +838,15 @@ huggingface-cli download ggml-org/VoxCPM2-GGUF --local-dir .\\models\\voxcpm2-gg
 }
 
 export function generateUnifiedReadmeMd(): string {
-  return `# ApsaraVox Zero-API Emotional & Conversational Khmer TTS Kit (VoxCPM2 + 39 Voices: 5y–100y)
+  return `# ApsaraVox Zero-API Emotional & Conversational Khmer TTS Kit (VoxCPM2 + 47 Voices: 5y–100y + Singing)
 
-កញ្ចប់បញ្ចូលគ្នាដោយ **មិនប្រើ API Key (0 API Cost ១០០%)** រវាង **VoxCPM2** (48 kHz Local TTS & FFmpeg Video Pipeline) និង **បញ្ជីសំឡេងសរុប ៣៩** (Apsara ២៣ + ក្មេង ៥–១៨ ឆ្នាំ ៨ + មនុស្សចាស់ ៦០–១០០ ឆ្នាំ ៨) ដែលអាចសម្តែងអារម្មណ៍ខ្មែរដូចមនុស្សពិតៗ៖ **សើចសប្បាយ សោកសៅ យំខ្សឹកខ្សួល ខឹង ភ្ញាក់ផ្អើល ខ្សឹប លួងលោម** និង **មានសំឡេងខ្យល់ដង្ហើមធម្មជាតិ**។
+កញ្ចប់បញ្ចូលគ្នាដោយ **មិនប្រើ API Key (0 API Cost ១០០%)** រវាង **VoxCPM2** (48 kHz Local TTS & FFmpeg Video Pipeline) និង **បញ្ជីសំឡេងសរុប ៤៧** (Apsara ២៣ + ក្មេង ៥–១៨ ឆ្នាំ ៨ + មនុស្សចាស់ ៦០–១០០ ឆ្នាំ ៨ + ច្រៀងចំរៀង ពិរោះ ស្រទន់ ផ្អែមល្ហែម ៨) ដែលអាចសម្តែងអារម្មណ៍ និងច្រៀងចំរៀងខ្មែរដូចមនុស្សពិតៗ៖ **សើចសប្បាយ សោកសៅ យំខ្សឹកខ្សួល ខឹង ភ្ញាក់ផ្អើល ខ្សឹប លួងលោម ច្រៀងផ្អែមល្ហែម** និង **មានសំឡេងខ្យល់ដង្ហើមធម្មជាតិ**។
 
 ## ១. រចនាសម្ព័ន្ធឯកសារបញ្ចូលគ្នា
-- \`voices/\` — **ឯកសារសំឡេងគំរូ (\`.mp3\` / \`.wav\`)** រួមទាំងសំឡេងដើម Apsara ២៣ និងសំឡេងគំរូក្មេង ៥–១៨ ឆ្នាំ / មនុស្សចាស់ ៦០–១០០ ឆ្នាំ ដែលបានបង្កើត
+- \`voices/\` — **ឯកសារសំឡេងគំរូ (\`.mp3\` / \`.wav\`)** រួមទាំងសំឡេងដើម Apsara ២៣ សំឡេងគំរូក្មេង ៥–១៨ ឆ្នាំ មនុស្សចាស់ ៦០–១០០ ឆ្នាំ និងសំឡេងច្រៀង ៨
 - \`scripts/khmer_tts.py\` — បម្លែងអក្សរខ្មែរទៅជា WAV 48 kHz ជាមួយ \`--emotion\`, \`--breath-level\`, \`--conversational\` និង \`--dialogue-json\`
 - \`scripts/video_pipeline.py\` — ផ្គុំរូបភាព/វីដេអូ + សំឡេង + Subtitle \`.srt\` ដោយស្វ័យប្រវត្តិជាមួយ FFmpeg
-- \`resources/unified_voices.json\` — បញ្ជីសំឡេងទាំង ៣៩ (៥–១០០ ឆ្នាំ) + Preset ទាំង ៤ + ទម្រង់អារម្មណ៍ទាំង ៨
+- \`resources/unified_voices.json\` — បញ្ជីសំឡេងទាំង ៤៧ (៥–១០០ ឆ្នាំ + ច្រៀង ៨) + Preset ទាំង ៥ + ទម្រង់អារម្មណ៍ទាំង ៩
 
 ## ២. ឧទាហរណ៍ការប្រើប្រាស់ (ឥតគិតថ្លៃ API ១០០%)
 ### A. សំឡេងសើចសប្បាយ សោកសៅ យំ ឬខឹង មានខ្យល់ដង្ហើម
